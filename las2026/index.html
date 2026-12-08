@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Questioning image search · LAS 2026</title>
+<meta name="booth-data" content="data/">
+<style>
+:root{--bg:#f3f1eb;--card:#fff;--ink:#15181c;--mute:#5d636b;--line:#dad6cc;--search:#6d7682;--jev:#0a7656;--jevbg:#e2f2ea;--warn:#a65f00;--warnbg:#fbeed6;--tgt:#e0007a;--bad:#bf2b2b;--badbg:#fbe5e5}
+*{box-sizing:border-box;min-width:0}
+html{font-size:clamp(12px,0.94vw,22px)}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;overflow:hidden}
+button{font:inherit;cursor:pointer}
+.lab{font-size:.82rem;color:var(--mute);margin:0 0 .4rem}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;align-items:center;gap:1rem;height:3.6rem;padding:0 1.6rem;border-bottom:1px solid var(--line);background:var(--card)}
+.tab{border:0;background:none;padding:.5rem .9rem;border-radius:.5rem;font-size:1.1rem;color:var(--mute)}
+.tab.on{background:var(--ink);color:#fff}
+.who{margin-left:auto;font-size:.82rem;color:var(--mute)}
+.demo{display:none;background:var(--ink);color:#fff;font-size:.8rem;padding:.3rem .7rem;border-radius:1rem}
+body.attract .demo{display:inline-block}
+.station{height:calc(100vh - 3.6rem);padding:1.1rem 1.6rem;display:grid;grid-template-columns:minmax(0,33fr) minmax(0,67fr);gap:1.6rem}
+.station[hidden]{display:none}
+.left{display:flex;flex-direction:column;min-height:0}
+.right{display:flex;flex-direction:column;gap:.9rem;min-height:0}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:.7rem;padding:.8rem .9rem}
+</style>
+<header class="top">
+  <button class="tab on" data-s="find">1 · Find the photo</button>
+  <button class="tab" data-s="words">2 · Speak the camera's language</button>
+  <span class="demo">Demo mode · press any key to play</span>
+  <span class="who">Space: next clue · 1 / 2: switch · </span><span class="who" style="margin-left:1.2rem">Stylianou · Pless · Souvenir · Jacobs · LAS 2026</span>
+</header>
+
+<style>
+.tframe{height:40vh;background:#1b1d20;border-radius:.7rem;overflow:hidden;position:relative;flex:none}
+.tframe img{width:100%;height:100%;object-fit:contain;display:block}
+.tframe .badge{position:absolute;left:.6rem;top:.6rem;background:var(--tgt);color:#fff;font-size:.8rem;padding:.2rem .55rem;border-radius:1rem}
+.note{font-size:.95rem;color:var(--mute);margin:.6rem 0 .5rem}
+#clues{list-style:none;margin:0;padding:0;flex:1;overflow:auto;min-height:0}
+#clues li{display:grid;grid-template-columns:4.6rem 1fr;gap:.4rem;padding:.45rem 0;border-top:1px solid var(--line);font-size:1rem;line-height:1.35}
+#clues li b{font-weight:600;font-size:.82rem;color:var(--mute);padding-top:.1rem}
+#clues li.new{animation:pop .5s ease}
+#clues li.hid{color:var(--mute);font-style:italic}
+@keyframes pop{from{background:#fff7c2}to{background:transparent}}
+.btns{display:flex;gap:.6rem;margin-top:.7rem;flex:none}
+.primary{flex:1;background:var(--ink);color:#fff;border:0;border-radius:.6rem;padding:.9rem 1rem;font-size:1.35rem;font-weight:600}
+.primary:disabled{opacity:.35;cursor:default}
+.ghost{background:var(--card);border:1px solid var(--line);border-radius:.6rem;padding:.9rem 1rem;font-size:1.05rem}
+.credit{font-size:.72rem;color:var(--mute);margin-top:.5rem}
+</style>
+<main id="find" class="station">
+  <section class="left">
+    <p class="lab">The photo we're looking for</p>
+    <div class="tframe"><img id="timg" alt="The hidden photo"><span class="badge">Hidden photo</span></div>
+    <p class="note">It's hidden among 5,000 photos. The search engine never sees it. It gets the clues below, one at a time.</p>
+    <ol id="clues"></ol>
+    <div class="btns"><button class="primary" id="clueBtn">Give a clue</button><button class="ghost" id="nextBtn">Skip</button></div>
+    <p class="credit">Photos: DOCCI test set (Google, CC BY 4.0). Every answer shown is from the paper's saved Jev 1.14 run, replayed.</p>
+  </section>
+  <section class="right">
+    <style>
+    .duo{display:grid;grid-template-columns:1fr 1fr;gap:.9rem;flex:none}
+    .ph{display:flex;align-items:baseline;justify-content:space-between;gap:.5rem;margin-bottom:.55rem}
+    .tag{font-size:1.05rem;font-weight:600}
+    .tag small{display:block;font-weight:400;font-size:.78rem;color:var(--mute)}
+    .rank{font-size:1.5rem;font-weight:700;white-space:nowrap}
+    .rank.miss{font-size:1rem;color:var(--bad)}
+    .rank.hit{color:var(--jev)}
+    .strip{display:grid;grid-template-columns:repeat(4,1fr);gap:.4rem}
+    .th{position:relative;aspect-ratio:1;border-radius:.4rem;overflow:hidden;background:#e7e4dc;outline:0 solid var(--tgt);outline-offset:-.25rem}
+    .th img{width:100%;height:100%;object-fit:cover;display:block}
+    .th .n{position:absolute;left:.25rem;top:.25rem;background:rgba(0,0,0,.72);color:#fff;font-size:.72rem;padding:.05rem .35rem;border-radius:.3rem}
+    .th.t{outline-width:.3rem}
+    .th.t::after{content:"Hidden photo";position:absolute;left:0;right:0;bottom:0;background:var(--tgt);color:#fff;font-size:.72rem;text-align:center;padding:.1rem 0}
+    .th.q{display:grid;place-items:center;color:#b9b4a8;font-size:2rem}
+    #pS .tag{color:var(--search)} #pV .tag{color:var(--jev)}
+    .busy .strip,.busy .why table,.busy #decide{opacity:.25;transition:opacity .2s}
+    </style>
+    <div class="duo">
+      <div class="panel" id="pS"><div class="ph"><span class="tag">Search alone<small>similarity score only (SigLIP2)</small></span><span class="rank" id="rS"></span></div><div class="strip" id="sS"></div></div>
+      <div class="panel" id="pV"><div class="ph"><span class="tag">Search, then 7 questions per photo<small>a cheap verifier (Jev) checks the top 100</small></span><span class="rank" id="rV"></span></div><div class="strip" id="sV"></div></div>
+    </div>
+    <style>
+    #decide{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:1.2rem;align-items:center;flex:none;padding:.9rem 1.1rem}
+    #decide.wait{background:var(--warnbg);border-color:#efd3a3}
+    #decide.sure{background:var(--jevbg);border-color:#a9d8c3}
+    #decide.wrong{background:var(--badbg);border-color:#f0b9b9}
+    .g{position:relative;height:1rem;background:rgba(0,0,0,.08);border-radius:.5rem}
+    .g i{position:absolute;left:0;top:0;bottom:0;border-radius:.5rem;background:var(--warn);transition:width .5s}
+    .sure .g i{background:var(--jev)}
+    .g u{position:absolute;top:-.35rem;bottom:-.35rem;width:.18rem;background:var(--ink)}
+    .gl{display:flex;justify-content:space-between;font-size:.78rem;color:var(--mute);margin-top:.35rem}
+    .msg{font-size:1.55rem;font-weight:700;line-height:1.2}
+    .wait .msg{color:var(--warn)} .sure .msg{color:var(--jev)} .wrong .msg{color:var(--bad)}
+    .sub{font-size:.95rem;color:var(--ink);margin-top:.25rem}
+    </style>
+    <div class="panel" id="decide"><div><div class="g"><i id="gf"></i><u id="gt"></u></div><div class="gl"><span id="gv"></span><span>sure past the line</span></div></div><div><div class="msg" id="msg"></div><div class="sub" id="msub"></div></div></div>
+    <style>
+    .why{flex:1;min-height:0;display:flex;flex-direction:column}
+    .why table{width:100%;border-collapse:collapse;table-layout:fixed}
+    .why th,.why td{padding:.5rem .4rem;border-top:1px solid var(--line);font-size:1rem;vertical-align:middle}
+    .why th{border-top:0;font-weight:400;text-align:left;color:var(--mute);font-size:.8rem}
+    .why td.q{line-height:1.25}
+    .why td.q small{color:var(--mute)}
+    .why .hd{display:flex;align-items:center;gap:.45rem}
+    .why .hd .th{width:2.6rem;flex:none}
+    .why .hd .th.t::after{display:none}
+    .bar{display:flex;align-items:center;gap:.4rem}
+    .bar span{flex:1;height:.7rem;background:rgba(0,0,0,.07);border-radius:.35rem;overflow:hidden}
+    .bar b{display:block;height:100%;background:#b9b4a8}
+    .bar b.y{background:var(--jev)}
+    .bar em{font-style:normal;font-size:.82rem;width:2.4rem;text-align:right;font-variant-numeric:tabular-nums}
+    tr.diff td.q{font-weight:600}
+    .empty{color:var(--mute);font-size:1rem;padding:1rem 0}
+    </style>
+    <div class="panel why"><p class="lab" id="whyLab">What the verifier was asked about its top two photos</p><table id="qt"></table></div>
+    <style>
+    .pool{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1rem;align-items:center;flex:none}
+    #dots{display:grid;grid-template-columns:repeat(50,1fr);gap:.22rem}
+    #dots i{aspect-ratio:1;border-radius:50%;background:#d9d5cb;transition:background .25s}
+    #dots i.p{background:var(--jev)}
+    #dots i.t{box-shadow:0 0 0 .16rem var(--tgt)}
+    .cost{font-size:.85rem;color:var(--mute);text-align:right;line-height:1.35}
+    .cost b{color:var(--ink);font-size:1.05rem}
+    </style>
+    <div class="panel pool"><div><p class="lab">The 100 photos it checked, in search order. Green: yes to the description and all five checks.</p><div id="dots"></div></div><div class="cost" id="cost"></div></div>
+  </section>
+</main>
+
+<style>
+#words .left h2{font-size:2.1rem;line-height:1.1;margin:.2rem 0 .7rem}
+#words .left p{font-size:1.05rem;line-height:1.45;margin:0 0 .7rem}
+.chips{display:flex;flex-wrap:wrap;gap:.45rem;margin-bottom:.9rem}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:2rem;padding:.5rem .95rem;font-size:1.05rem}
+.chip.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.wh{display:flex;align-items:baseline;gap:1rem;margin-bottom:.2rem}
+.wh h3{font-size:1.9rem;margin:0}
+.wh p{margin:0;color:var(--mute);font-size:1rem}
+.row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.55rem;align-items:start}
+.rl{display:flex;align-items:baseline;gap:.8rem;font-size:1.2rem;font-weight:600;margin:.1rem 0 .45rem}
+.rl small{font-weight:400;color:var(--mute);font-size:.88rem}
+.rl .tally{margin-left:auto;font-size:1.7rem}
+.cap{font-size:.8rem;color:var(--mute);line-height:1.25;margin-top:.25rem;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.fr{position:relative;aspect-ratio:16/9;border-radius:.4rem;overflow:hidden;background:#e7e4dc}
+.fr img{width:100%;height:100%;object-fit:cover;display:block}
+.fr.hit{outline:.3rem solid var(--jev);outline-offset:-.3rem}
+.fr.hit::after{content:"viewers said it";position:absolute;left:0;right:0;bottom:0;background:var(--jev);color:#fff;font-size:.7rem;text-align:center;padding:.08rem 0}
+.heat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.9rem}
+.heat figure{margin:0}
+.heat figcaption{font-size:1.2rem;font-weight:600;margin-top:.4rem}
+.heat figcaption small{display:block;font-weight:400;color:var(--mute);font-size:.85rem}
+.heads{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.9rem;margin-top:auto}
+.heads div{background:var(--card);border:1px solid var(--line);border-radius:.7rem;padding:.7rem .9rem}
+.heads b{display:block;font-size:1.6rem}
+.heads span{font-size:.85rem;color:var(--mute)}
+</style>
+<main id="words" class="station" hidden>
+  <section class="left">
+    <h2>Every collection talks its own way.</h2>
+    <p>Bear-cam regulars say "begging" for a bear waiting beside one that has a fish, and call bear 903 "Gully". A model trained on web text has never seen those words used like that.</p>
+    <p>We keep the model frozen and learn two small linear maps, one for text and one for images, from the camera's own captions. Training takes about five seconds.</p>
+    <p class="lab">Bear cam · words viewers use</p><div class="chips" id="cW"></div>
+    <p class="lab">Bear cam · bear names and codes</p><div class="chips" id="cN"></div>
+    <p class="lab">Duluth harbor cam · places and ships</p><div class="chips" id="cD"></div>
+    <p class="credit" style="margin-top:auto">Frames: explore.org Brooks Falls bear cam (2026) and Duluth Harbor Cam / LSMMA (2012 to 2026). Results from Robert Pless's register-gap demo.</p>
+  </section>
+  <section class="right" id="wR"></section>
+</main>
+
+<style>
+#build{position:fixed;inset:0;background:rgba(21,24,28,.55);display:grid;place-items:center;z-index:10}
+#build[hidden],.ghost[hidden]{display:none}
+#build .box{background:var(--card);border-radius:1rem;padding:1.6rem 1.8rem;width:min(46rem,92vw)}
+#build h2{margin:0 0 .6rem;font-size:1.6rem}
+#build p{font-size:1rem;line-height:1.45;margin:0 0 .8rem}
+#blog{font:12px/1.4 ui-monospace,Menlo,monospace;background:#f6f5f1;border-radius:.5rem;padding:.6rem;height:12rem;overflow:auto;white-space:pre-wrap;margin:.6rem 0}
+.prog{height:.5rem;background:#e7e4dc;border-radius:.25rem;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--jev);transition:width .3s}
+#saveBtn{position:fixed;right:1rem;bottom:1rem;z-index:9;background:var(--jev);color:#fff;border:0;border-radius:.6rem;padding:.8rem 1.1rem;font-size:1rem;font-weight:600}
+#saveBtn[hidden]{display:none}
+#loading{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);font-size:1.6rem;color:var(--mute);z-index:20}
+</style>
+<div id="build" hidden><div class="box">
+  <h2>Build the offline booth copy</h2>
+  <p>This file has no data yet. With internet on, press Build. It downloads the paper's released Jev answers for DOCCI (about 8 MB from Hugging Face), about 450 DOCCI photos, and the bear and harbor frames from the register-gap demo. That takes two to five minutes.</p>
+  <p>When it finishes, press <b>Save offline copy</b> and use the saved file at the booth. It needs no internet.</p>
+  <div class="btns"><button class="primary" id="buildBtn">Build</button></div>
+  <div id="blog"></div><div class="prog"><i id="bprog"></i></div>
+</div></div>
+<button id="saveBtn" hidden>Save offline copy</button>
+
+<script id="bundle">window.BUNDLE=null;</script>
+<script>
+{
+const SOURCE = window.BUNDLE ? null : '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+const TAU = 0.114;
+const HERO = 'docci1933';
+const TARGETS = ['docci1933','docci207','docci619','docci2612','docci2576','docci3388','docci3760','docci714','docci531','docci3052','docci160','docci4458','docci3464','docci3170','docci2715','docci3423','docci748','docci2264','docci4920','docci227'];
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let B = window.BUNDLE;
+const img = k => (B && B.img[k]) || '';
+
+let station = 'find';
+function show(s){
+  station = s;
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.s === s));
+  $('#find').hidden = s !== 'find'; $('#words').hidden = s !== 'words';
+}
+document.querySelectorAll('.tab').forEach(t => t.onclick = () => { wake(); show(t.dataset.s); });
+
+let attract = false, idleT = null, attractT = null;
+function wake(){
+  if (attract){ attract = false; document.body.classList.remove('attract'); clearTimeout(attractT); }
+  clearTimeout(idleT); idleT = setTimeout(startAttract, 45000);
+}
+function startAttract(){
+  if (!B) return;
+  attract = true; document.body.classList.add('attract'); show('find'); nextTarget(); attractStep();
+}
+function attractStep(){
+  if (!attract) return;
+  if (F.done){ attractT = setTimeout(() => { nextTarget(); attractStep(); }, 7000); }
+  else { attractT = setTimeout(() => { giveClue(); attractStep(); }, F.k < 0 ? 2500 : 4200); }
+}
+['keydown','pointerdown'].forEach(ev => document.addEventListener(ev, e => { if (attract){ wake(); if (ev === 'keydown'){ e.preventDefault(); e.stopPropagation(); } return; } wake(); }, true));
+document.addEventListener('keydown', e => {
+  if (!B || attract) return;
+  if (e.key === '1') show('find');
+  else if (e.key === '2') show('words');
+  else if (station === 'find' && (e.key === ' ' || e.key === 'ArrowRight' || e.key === 'Enter')){ e.preventDefault(); F.done ? nextTarget() : giveClue(); }
+  else if (station === 'find' && (e.key === 'n' || e.key === 'N')) nextTarget();
+});
+
+const F = { order: [], pos: -1, t: null, k: -1, done: false, busy: false };
+function nextTarget(){
+  const n = B.docci.length;
+  if (!F.order.length){ const rest = B.docci.map((_, i) => i).filter(i => B.docci[i].id !== HERO); for (let i = rest.length - 1; i > 0; i--){ const j = Math.floor(Math.random() * (i + 1)); [rest[i], rest[j]] = [rest[j], rest[i]]; } const h = B.docci.findIndex(t => t.id === HERO); F.order = h >= 0 ? [h, ...rest] : rest; }
+  F.pos = (F.pos + 1) % n; F.t = B.docci[F.order[F.pos]]; F.k = -1; F.done = false;
+  $('#timg').src = img(F.t.t);
+  renderFind(false);
+}
+function giveClue(){
+  if (F.done || F.busy) return;
+  const L = F.t.L; let k = F.k + 1;
+  while (k < L.length - 1 && k > 0 && L[k].c === L[k - 1].c) k++;
+  if (k >= L.length) return;
+  F.k = k; F.done = L[k].sure || k === L.length - 1;
+  F.busy = true; $('#find').classList.add('busy');
+  $('#msg').textContent = 'Asking 700 questions…'; $('#msub').textContent = '7 questions about each of the top 100 photos.';
+  $('#decide').className = 'panel';
+  animateDots(() => { F.busy = false; $('#find').classList.remove('busy'); renderFind(true); });
+}
+function animateDots(done){
+  const dots = [...$('#dots').children]; dots.forEach(d => d.className = '');
+  const L = F.t.L[F.k]; let i = 0;
+  const step = () => { for (let j = 0; j < 3 && i < 100; j++, i++){ if (L.grid[i] === '1') dots[i].className = 'p'; } if (i < 100) requestAnimationFrame(step); else setTimeout(done, 350); };
+  step();
+}
+function thumb(id, n, isT){ return `<div class="th${isT ? ' t' : ''}"><img src="${img('d' + id)}" alt=""><span class="n">#${n}</span></div>`; }
+function renderFind(isNew){
+  const T = F.t, k = F.k, L = k >= 0 ? T.L[k] : null;
+  const shown = L ? L.c : 0;
+  $('#clues').innerHTML = T.clues.map((s, i) => i < shown ? `<li class="${isNew && i >= (k > 0 ? T.L[k - 1].c : 0) ? 'new' : ''}"><b>Clue ${i + 1}</b><span>${esc(s)}</span></li>` : '').join('')
+    + (shown < T.clues.length ? `<li class="hid"><b>Clue ${shown + 1}</b><span>${k >= 3 ? 'All the remaining clues' : 'Not given yet'}</span></li>` : '');
+  const cl = $('#clues'); cl.scrollTop = cl.scrollHeight;
+  const btn = $('#clueBtn'); $('#nextBtn').hidden = F.done;
+  btn.textContent = F.done ? 'Next photo' : (k < 0 ? 'Give the first clue' : (k >= 3 ? 'Give all the remaining clues' : 'Give another clue'));
+  if (!L){
+    ['#sS', '#sV'].forEach(s => $(s).innerHTML = '<div class="th q">?</div>'.repeat(4));
+    $('#rS').textContent = ''; $('#rV').textContent = ''; $('#rS').className = 'rank'; $('#rV').className = 'rank';
+    $('#decide').className = 'panel'; $('#gf').style.width = '0'; $('#gt').style.left = (TAU / .5 * 100) + '%'; $('#gv').textContent = 'lead over the next photo';
+    $('#msg').textContent = 'Nothing to search for yet.'; $('#msub').textContent = 'Give the first clue. Clues come in a random order, like a witness remembering details.';
+    $('#qt').innerHTML = '<tr><td class="empty">After the first clue, an LLM writes five checks from it, without seeing any photo. The verifier answers them for every candidate.</td></tr>';
+    $('#dots').innerHTML = '<i></i>'.repeat(100);
+    $('#cost').innerHTML = '';
+    return;
+  }
+  const rk = (r, el) => { el.textContent = r ? `Hidden photo: #${r}` : 'Hidden photo: not in the top 100'; el.className = 'rank ' + (r === 1 ? 'hit' : r ? '' : 'miss'); };
+  rk(L.sr, $('#rS')); rk(L.vr, $('#rV'));
+  $('#sS').innerHTML = L.sTop.map((id, i) => thumb(id, i + 1, id === T.t.slice(1))).join('');
+  $('#sV').innerHTML = L.vTop.map((id, i) => thumb(id, i + 1, id === T.t.slice(1))).join('');
+  const d = $('#decide');
+  d.className = 'panel ' + (L.sure ? (L.ok ? 'sure' : 'wrong') : (F.done ? 'wrong' : 'wait'));
+  $('#gf').style.width = Math.min(100, Math.max(1.5, L.lead / .5 * 100)) + '%'; $('#gt').style.left = (TAU / .5 * 100) + '%';
+  $('#gv').textContent = 'lead over the next photo: ' + L.lead.toFixed(2);
+  const pass = L.np === 0 ? 'No photo passes every check' : L.np === 1 ? 'One photo passes every check' : `${L.np} photos pass every check`;
+  if (L.sure && L.ok){ $('#msg').textContent = `Sure, and right. Found with ${L.c} clue${L.c > 1 ? 's' : ''}.`; $('#msub').textContent = L.sr === 1 ? 'Search alone also had it first, but couldn\'t tell how sure to be.' : `Search alone ranked it #${L.sr || 'below 100'}.`; }
+  else if (L.sure){ $('#msg').textContent = 'Sure, but wrong.'; $('#msub').textContent = 'It happens: on 500 descriptions, 7% of answers were wrong.'; }
+  else if (F.done){ $('#msg').textContent = L.ok ? 'Out of clues. Its best guess is right.' : 'Out of clues. Its best guess is wrong.'; $('#msub').textContent = pass + '.'; }
+  else { $('#msg').textContent = 'Not sure yet. It asks for another clue.'; $('#msub').textContent = L.ok ? `${pass}. Its top pick happens to be right, but the lead is too small to trust.` : `${pass}. Its top pick is wrong, so asking was the right call.`; }
+  const tgt = T.t.slice(1), a = L.top2[0], b = L.top2[1];
+  const bar = p => p == null ? '<div class="bar"><span></span><em>–</em></div>' : `<div class="bar"><span><b class="${p >= .5 ? 'y' : ''}" style="width:${Math.round(p * 100)}%"></b></span><em>${p.toFixed(2)}</em></div>`;
+  const head = (x, n) => `<div class="hd">${thumb(x.id, n, x.id === tgt)}<span>#${n}${x.id === tgt ? ' · hidden photo' : ''}</span></div>`;
+  const rows = [['The whole description <small>(all clues so far)</small>', a.h, b.h]]
+    .concat(L.st.map((s, j) => [esc(s), a.s[j], b.s[j]]))
+    .concat([['Match rating, 1 to 5 <small>(shown scaled 0 to 1)</small>', a.r, b.r]]);
+  $('#qt').innerHTML = `<colgroup><col style="width:54%"><col><col></colgroup><tr><th>Question</th><th>${head(a, 1)}</th><th>${head(b, 2)}</th></tr>`
+    + rows.map(([q, x, y]) => `<tr class="${x != null && y != null && Math.abs(x - y) >= .45 ? 'diff' : ''}"><td class="q">${q}</td><td>${bar(x)}</td><td>${bar(y)}</td></tr>`).join('');
+  const dots = $('#dots'); if (dots.children.length !== 100) dots.innerHTML = '<i></i>'.repeat(100);
+  [...dots.children].forEach((el, i) => el.className = (L.grid[i] === '1' ? 'p' : '') + (i === L.tg ? ' t' : ''));
+  const asked = T.L.slice(0, k + 1).filter((x, i) => i === 0 || x.c !== T.L[i - 1].c).length * 700;
+  $('#cost').innerHTML = `<b>${asked.toLocaleString()} answers so far</b><br>about 1¢ per clue at Jev's price<br>(GPT-4o, one question each: about 10×)`;
+}
+$('#clueBtn').onclick = () => { wake(); F.done ? nextTarget() : giveClue(); };
+$('#nextBtn').onclick = () => { wake(); nextTarget(); };
+
+function frames(list){ return list.map(f => `<div><div class="fr${f.hit ? ' hit' : ''}"><img src="${img(f.img)}" alt=""></div>${f.cap ? `<div class="cap">${esc(f.cap)}</div>` : ''}</div>`).join(''); }
+function renderWord(item){
+  const R = B.reg, nb = Array.isArray(item.before) ? item.before.filter(f => f.hit).length : 0, na = Array.isArray(item.after) ? item.after.filter(f => f.hit).length : 0;
+  let html = '';
+  if (item.type === 'name'){
+    html = `<div class="wh"><h3>Where does "${esc(item.q)}" point?</h3><p>${esc(item.note)}</p></div>
+      <div class="panel heat"><figure><div class="fr"><img src="${img(item.before)}" alt=""></div><figcaption>Off-the-shelf model<small>${item.bh ? 'hottest spot on the bear' : 'hottest spot misses the bear'}</small></figcaption></figure>
+      <figure><div class="fr"><img src="${img(item.after)}" alt=""></div><figcaption>Tuned to this camera<small>${item.ah ? 'hottest spot on the bear' : 'hottest spot misses the bear'}</small></figcaption></figure></div>
+      <p class="note">A viewer named the bear in the cyan box. Heat shows how well each patch matches the name; the green circle is the hottest spot. On 355 held-out frames with one bear, the hottest patch is on the named bear 18% of the time before tuning and 79% after (chance is 31%).</p>`;
+  } else {
+    html = `<div class="wh"><h3>"${esc(item.q)}"</h3><p>${esc(item.note)}</p></div>
+      <div class="panel" style="display:grid;gap:.8rem">
+      <div><div class="rl">Off-the-shelf model<small>top 5 of ${esc(item.pool)}</small><span class="tally">${nb} of 5</span></div><div class="row">${frames(item.before)}</div></div>
+      <div><div class="rl" style="color:var(--jev)">Tuned to this camera<small>five seconds of training on the camera's own captions</small><span class="tally">${na} of 5</span></div><div class="row">${frames(item.after)}</div></div></div>
+      <p class="note">Green: a viewer used this word, or one of its family, for that frame. Under each frame: its caption. ${esc(item.foot || '')}</p>`;
+  }
+  html += `<div class="heads">${R.heads.map(h => `<div><b>${esc(h.v)}</b><span>${esc(h.l)}</span></div>`).join('')}</div>`;
+  $('#wR').innerHTML = html;
+}
+function initWords(){
+  const R = B.reg;
+  const mk = (box, list) => { $(box).innerHTML = list.map((it, i) => `<button class="chip" data-g="${box}" data-i="${i}">${esc(it.chip)}</button>`).join(''); };
+  mk('#cW', R.words); mk('#cN', R.names); mk('#cD', R.duluth);
+  const all = { '#cW': R.words, '#cN': R.names, '#cD': R.duluth };
+  document.querySelectorAll('.chip').forEach(c => c.onclick = () => {
+    wake(); document.querySelectorAll('.chip').forEach(x => x.classList.remove('on')); c.classList.add('on');
+    renderWord(all[c.dataset.g][+c.dataset.i]);
+  });
+  const first = document.querySelector('.chip'); if (first) first.click();
+}
+
+function start(){
+  $('#build').hidden = true;
+  initWords(); nextTarget(); show('find'); wake();
+}
+
+async function build(){
+  const log = m => { const el = $('#blog'); el.textContent += m + '\n'; el.scrollTop = el.scrollHeight; };
+  const prog = f => $('#bprog').style.width = Math.round(f * 100) + '%';
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  async function get(url, opt){ for (let i = 0; i < 7; i++){ try { const r = await fetch(url, opt); if (r.ok) return r; if (r.status === 404) throw new Error('404 ' + url); } catch (e){ if (String(e).includes('404')) throw e; } await sleep(1500 * 2 ** Math.min(i, 4)); } throw new Error('Could not fetch ' + url); }
+  $('#buildBtn').disabled = true;
+  log('Loading the parquet reader…');
+  const hp = await import('https://cdn.jsdelivr.net/npm/hyparquet@1.17.1/+esm');
+  const hc = await import('https://cdn.jsdelivr.net/npm/hyparquet-compressors@1.1.1/+esm');
+  const HF = 'https://huggingface.co/datasets/QuestioningRetrieval/questioning-retrieval-answers/resolve/main/';
+  const read = async p => { const buf = await (await get(HF + p)).arrayBuffer(); let rows; await hp.parquetRead({ file: buf, rowFormat: 'object', compressors: hc.compressors, onComplete: d => rows = d }); return rows; };
+  const LV = ['docci_s1', 'docci_s2', 'docci_s3', 'docci_s4', 'docci_all'];
+  const want = new Set(TARGETS);
+  log('Reading the released answers…');
+  const targets = Object.fromEntries((await read('docci/targets.parquet')).map(t => [t.query_id, t]));
+  const ex = Object.fromEntries((await read('docci/images.parquet')).map(r => [r.image_id, r.docci_example]));
+  const per = {}; let stat = {};
+  for (const [li, L] of LV.entries()){
+    log('  ' + L); prog(.02 + li * .05);
+    const [qs, qn, cs, as] = await Promise.all(['queries', 'questions', 'candidates', 'answers'].map(t => read(`${L}/${t}.parquet`)));
+    const Q = {};
+    for (const q of qs) if (want.has(q.query_id)) Q[q.query_id] = { q, qs: [], cands: [], ans: {} };
+    for (const r of qn) if (Q[r.query_id]) Q[r.query_id].qs.push(r);
+    for (const r of cs) if (Q[r.query_id]) Q[r.query_id].cands.push(r);
+    for (const r of as) if (Q[r.query_id]) (Q[r.query_id].ans[r.image_id] ||= {})[r.question_id] = r;
+    for (const [qid, o] of Object.entries(Q)) (per[qid] ||= [])[li] = levelOf(o, li, Number(targets[qid].n_sentences));
+  }
+  function levelOf(o, li, nsent){
+    const subs = o.qs.filter(x => x.role !== 'holistic' && x.kind === 'noul').sort((a, b) => a.question_id.localeCompare(b.question_id));
+    const ss = o.cands.map(c => c.search_score), lo = Math.min(...ss), hi = Math.max(...ss);
+    const ph = o.cands.map(c => {
+      const a = o.ans[c.image_id] || {}, err = Object.values(a).some(x => x.error);
+      const h = a.holistic?.p_yes ?? null, r = a.relevance?.expected ?? null;
+      const sv = subs.map(q => a[q.question_id]?.p_yes ?? null);
+      const pw = subs.map((q, i) => [sv[i], q.weight]).filter(x => x[0] != null);
+      const S = pw.length ? Math.exp(pw.reduce((s, [v, w]) => s + w * Math.log(Math.min(1, Math.max(v, .02))), 0) / pw.reduce((s, [, w]) => s + w, 0)) : null;
+      const c2 = hi - lo < 1e-9 ? .5 : (c.search_score - lo) / (hi - lo);
+      const parts = [[h, .4], [S, .4], [r, .2]].filter(x => x[0] != null);
+      const f = (err || !parts.length) ? .2 * c2 : .8 * (parts.reduce((s, [v, w]) => s + v * w, 0) / parts.reduce((s, [, w]) => s + w, 0)) + .2 * c2;
+      return { id: c.image_id.slice(1), sr: Number(c.search_rank), f, pass: h != null && h >= .5 && sv.every(v => (v ?? 0) >= .5), h, s: sv, r };
+    });
+    const byS = [...ph].sort((a, b) => a.sr - b.sr);
+    const byF = [...ph].sort((a, b) => (Math.round(b.f * 1e9) - Math.round(a.f * 1e9)) || (a.sr - b.sr));
+    const tgt = o.q.relevant[0].slice(1), lead = byF[0].f - byF[1].f;
+    const r2 = x => Math.round(x * 1000) / 1000;
+    return {
+      c: li < 4 ? Math.min(li + 1, nsent) : nsent, lead: r2(lead), sure: lead >= TAU, ok: byF[0].id === tgt,
+      sr: (byS.findIndex(p => p.id === tgt) + 1) || 0, vr: (byF.findIndex(p => p.id === tgt) + 1) || 0,
+      np: ph.filter(p => p.pass).length, st: subs.map(q => q.text),
+      sTop: byS.slice(0, 4).map(p => p.id), vTop: byF.slice(0, 4).map(p => p.id),
+      top2: byF.slice(0, 2).map(p => ({ id: p.id, f: r2(p.f), h: p.h == null ? null : r2(p.h), r: p.r == null ? null : r2(p.r), s: p.s.map(v => v == null ? null : r2(v)) })),
+      grid: byS.map(p => p.pass ? '1' : '0').join(''), tg: byS.findIndex(p => p.id === tgt)
+    };
+  }
+  const docci = TARGETS.filter(q => per[q]).map(q => { const t = targets[q]; return { id: q, t: 'd' + t.image_id.slice(1), clues: Array.from(t.arrival, i => t.sentences[Number(i)]), L: per[q] }; });
+  log(`Prepared ${docci.length} hidden photos.`);
+  const need = new Map();
+  for (const t of docci){ need.set(t.t.slice(1), 1000); for (const L of t.L) for (const id of [...L.sTop, ...L.vTop, ...L.top2.map(x => x.id)]) if (!need.has(id)) need.set(id, 420); }
+  log(`Looking up ${need.size} DOCCI photos…`);
+  const pages = [...new Set([...need.keys()].map(id => Math.floor(parseInt(ex['i' + id].split('_')[1], 10) / 100)))].sort((a, b) => a - b);
+  const src = {};
+  for (const [i, pg] of pages.entries()){
+    const r = await get(`https://datasets-server.huggingface.co/rows?dataset=AKCIT/docci&config=default&split=test&offset=${100 + pg * 100}&length=100`);
+    for (const x of (await r.json()).rows){ const e = x.row.example_id; if (e.startsWith('test_')) src[String(parseInt(e.split('_')[1], 10))] = x.row.image.src; }
+    prog(.27 + .18 * (i + 1) / pages.length); await sleep(1100);
+  }
+  const ids = [...need.keys()].filter(id => { const e = ex['i' + id]; return src[String(parseInt(e.split('_')[1], 10))]; });
+  async function shrink(url, maxSide){
+    const buf = await (await get(url)).arrayBuffer(); const bm = await createImageBitmap(new Blob([buf], { type: 'image/jpeg' }));
+    const s = Math.min(1, maxSide / Math.max(bm.width, bm.height)); const cv = document.createElement('canvas');
+    cv.width = Math.round(bm.width * s); cv.height = Math.round(bm.height * s); cv.getContext('2d').drawImage(bm, 0, 0, cv.width, cv.height);
+    return cv.toDataURL('image/jpeg', .8);
+  }
+  const im = {}; let done = 0;
+  async function pool(items, n, fn){ let i = 0; await Promise.all(Array.from({ length: n }, async () => { while (i < items.length){ const it = items[i++]; await fn(it); } })); }
+  log('Downloading and shrinking photos…');
+  await pool(ids, 4, async id => { const e = ex['i' + id]; try { im['d' + id] = await shrink(src[String(parseInt(e.split('_')[1], 10))], need.get(id)); } catch (err){ log('  skipped ' + e); } done++; if (done % 25 === 0) log(`  ${done} of ${ids.length}`); prog(.45 + .4 * done / ids.length); });
+  log('Loading the register-gap results…');
+  const REG = 'https://pless.github.io/register-gap-demo/';
+  const D = new Function((await (await get(REG + 'data.js')).text()) + '\n;return DATA;')();
+  const fr = list => list.map(f => ({ img: f.img, hit: !!f.hit, cap: String(f.caption || '').slice(0, 90) }));
+  const act = w => DATA_(D.bear.actions, 'word', w), exp = w => DATA_(D.duluth.explorer, 'word', w);
+  function DATA_(arr, k, v){ return arr.find(x => x[k] === v); }
+  const words = [
+    ['begging', 'A bear waits beside one that has a fish. Viewers\' word; the web uses it differently.'],
+    ['catch', 'A bear with a salmon in its mouth.'],
+    ['sleeping', 'A plain word. The model already knew it, so tuning changes little.']
+  ].filter(([w]) => act(w)).map(([w, note]) => { const a = act(w); return { chip: w, q: w, note, pool: '1,203 frames from 16 new days', before: fr(a.before), after: fr(a.after) }; });
+  const codeIdx = [['903', 'Gully'], ['Swivel', 'bear 907'], ['Flotato', 'bear 602'], ['602', 'Flotato']];
+  const names = codeIdx.filter(([q]) => D.bear.codes.find(c => c.query === q)).map(([q, alias]) => { const c = D.bear.codes.find(x => x.query === q); return { type: 'name', chip: `${q} · ${alias}`, q: c.query, note: `Viewers' name for ${q === c.query ? alias : q}. Not in any web caption the model saw.`, frame: c.frame, before: c.before, after: c.after, bh: c.before_hit, ah: c.after_hit }; });
+  const duluth = [
+    ['Two Harbors', 'A port up the shore. Harbor-blog posts name it; the frames look like every other harbor frame.'],
+    ['Superior', 'Duluth\'s twin port across the bay.'],
+    ['Mesabi Miner', 'A 1,000-foot laker. Some frames show the ship name as on-screen text.'],
+    ['American Century', 'Another 1,000-footer. Some frames show the ship name as on-screen text.']
+  ].filter(([w]) => exp(w)).map(([w, note]) => { const e = exp(w); return { chip: w, q: w, note, pool: '742 test frames, 2012 to 2026', before: fr(e.before), after: fr(e.sets), foot: 'Tuned here means the two maps trained over phrases and patches, which work best for single words.' }; });
+  const heads = [
+    { v: `${D.bear.chart[0].before.toFixed(2)} → ${D.bear.chart[0].after.toFixed(2)}`, l: 'bear cam, "begging": how well the word ranks its frames (AUC; 0.5 is chance)' },
+    { v: `${(D.duluth.recall.frozen['R@10'] * 100).toFixed(0)}% → ${(D.duluth.recall['two maps']['R@10'] * 100).toFixed(0)}%`, l: 'Duluth harbor: full blog posts find their own frame in the top 10' },
+    { v: '57 of 58', l: 'model and collection pairs improved, from medicine to aerial imagery (paper)' }
+  ];
+  const regImgs = new Set();
+  for (const it of [...words, ...duluth]) for (const f of [...it.before, ...it.after]) regImgs.add(f.img);
+  for (const n of names) [n.before, n.after].forEach(p => regImgs.add(p));
+  done = 0; const regList = [...regImgs];
+  await pool(regList, 4, async p => { try { im[p] = await shrink(REG + p, 520); } catch (e){ log('  skipped ' + p); } done++; prog(.85 + .15 * done / regList.length); });
+  B = { made: new Date().toISOString().slice(0, 10), docci, reg: { words, names, duluth, heads }, img: im };
+  log(`Done. ${Object.keys(im).length} pictures.`); prog(1);
+  $('#saveBtn').hidden = false;
+  start();
+}
+function save(){
+  const json = JSON.stringify(B).replace(/</g, '\\' + 'u003c');
+  const html = SOURCE.replace('window.BUNDLE=' + 'null;', () => 'window.BUNDLE=' + json + ';');
+  const url = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+  const a = document.createElement('a'); a.href = url; a.download = 'LAS-booth-offline.html'; document.body.appendChild(a); a.click(); a.remove();
+  $('#saveBtn').textContent = 'Saved · check Downloads';
+}
+$('#saveBtn').onclick = save;
+$('#buildBtn').onclick = () => build().catch(e => { $('#blog').textContent += '\nStopped: ' + e.message + '\nPress Build to try again.'; $('#buildBtn').disabled = false; });
+window.__booth = { get B(){ return B; }, set B(v){ B = v; }, start, save, build, F };
+async function loadHosted(base){
+  const L = document.createElement('div'); L.id = 'loading'; L.textContent = 'Loading the booth…'; document.body.appendChild(L);
+  const meta = (await (await fetch(base + 'booth.json')).json())[0]; const im = {};
+  for (let i = 0; i < meta.shards; i++){ L.textContent = `Loading photos, part ${i + 1} of ${meta.shards}…`; for (const [k, v] of await (await fetch(base + `img-${i}.json`)).json()) im[k] = v; }
+  B = Object.assign({}, meta.bundle, { img: im }); L.remove(); start();
+}
+const hosted = document.querySelector('meta[name=booth-data]');
+if (B) start();
+else if (hosted) loadHosted(hosted.content).catch(e => { const L = document.getElementById('loading'); if (L) L.textContent = 'Could not load the booth data. Reload the page to try again.'; });
+else { $('#build').hidden = false; }
+}
+</script>
+</body>
+</html>
