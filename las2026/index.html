@@ -30,8 +30,8 @@ body.attract .demo{display:inline-block}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:.7rem;padding:.8rem .9rem}
 </style>
 <header class="top">
-  <button class="tab on" data-s="find">1 · Find the photo</button>
-  <button class="tab" data-s="words">2 · Speak the camera's language</button>
+  <button class="tab on" data-s="words">1 · Register Gap</button>
+  <button class="tab" data-s="find">2 · Questioning Image Retrieval</button>
   <span class="demo">Demo mode · press any key to play</span>
   <span class="who">Space: next clue · 1 / 2: switch · </span><span class="who" style="margin-left:1.2rem">Stylianou · Pless · Souvenir · Jacobs · LAS 2026</span>
 </header>
@@ -53,14 +53,13 @@ body.attract .demo{display:inline-block}
 .ghost{background:var(--card);border:1px solid var(--line);border-radius:.6rem;padding:.9rem 1rem;font-size:1.05rem}
 .credit{font-size:.72rem;color:var(--mute);margin-top:.5rem}
 </style>
-<main id="find" class="station">
+<main id="find" class="station" hidden>
   <section class="left">
-    <p class="lab">The photo we're looking for</p>
     <div class="tframe"><img id="timg" alt="The hidden photo"><span class="badge">Hidden photo</span></div>
-    <p class="note">It's hidden among 5,000 photos. The search engine never sees it. It gets the clues below, one at a time.</p>
+    <p class="note">Find this photo among 5,000 photos. The search gets only the clues.</p>
     <ol id="clues"></ol>
     <div class="btns"><button class="primary" id="clueBtn">Give a clue</button><button class="ghost" id="nextBtn">Skip</button></div>
-    <p class="credit">Photos: DOCCI test set (Google, CC BY 4.0). Every answer shown is from the paper's saved Jev 1.14 run, replayed.</p>
+    <p class="credit">Photos: DOCCI test set (Google, CC BY 4.0). Results: saved Jev 1.14 run.</p>
   </section>
   <section class="right">
     <style>
@@ -82,8 +81,8 @@ body.attract .demo{display:inline-block}
     .busy .strip,.busy .why table,.busy #decide{opacity:.25;transition:opacity .2s}
     </style>
     <div class="duo">
-      <div class="panel" id="pS"><div class="ph"><span class="tag">Search alone<small>similarity score only (SigLIP2)</small></span><span class="rank" id="rS"></span></div><div class="strip" id="sS"></div></div>
-      <div class="panel" id="pV"><div class="ph"><span class="tag">Search, then 7 questions per photo<small>a cheap verifier (Jev) checks the top 100</small></span><span class="rank" id="rV"></span></div><div class="strip" id="sV"></div></div>
+      <div class="panel" id="pS"><div class="ph"><span class="tag">Search only<small>SigLIP2</small></span><span class="rank" id="rS"></span></div><div class="strip" id="sS"></div></div>
+      <div class="panel" id="pV"><div class="ph"><span class="tag">Search + Jev<small>7 questions for each of the top 100</small></span><span class="rank" id="rV"></span></div><div class="strip" id="sV"></div></div>
     </div>
     <style>
     #decide{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:1.2rem;align-items:center;flex:none;padding:.9rem 1.1rem}
@@ -99,7 +98,7 @@ body.attract .demo{display:inline-block}
     .wait .msg{color:var(--warn)} .sure .msg{color:var(--jev)} .wrong .msg{color:var(--bad)}
     .sub{font-size:.95rem;color:var(--ink);margin-top:.25rem}
     </style>
-    <div class="panel" id="decide"><div><div class="g"><i id="gf"></i><u id="gt"></u></div><div class="gl"><span id="gv"></span><span>sure past the line</span></div></div><div><div class="msg" id="msg"></div><div class="sub" id="msub"></div></div></div>
+    <div class="panel" id="decide"><div><div class="g"><i id="gf"></i><u id="gt"></u></div><div class="gl"><span id="gv"></span><span>threshold</span></div></div><div><div class="msg" id="msg"></div><div class="sub" id="msub"></div></div></div>
     <style>
     .why{flex:1;min-height:0;display:flex;flex-direction:column}
     .why table{width:100%;border-collapse:collapse;table-layout:fixed}
@@ -118,7 +117,7 @@ body.attract .demo{display:inline-block}
     tr.diff td.q{font-weight:600}
     .empty{color:var(--mute);font-size:1rem;padding:1rem 0}
     </style>
-    <div class="panel why"><p class="lab" id="whyLab">What the verifier was asked about its top two photos</p><table id="qt"></table></div>
+    <div class="panel why"><p class="lab" id="whyLab">Jev answers for its top two photos</p><table id="qt"></table></div>
     <style>
     .pool{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:1rem;align-items:center;flex:none}
     #dots{display:grid;grid-template-columns:repeat(50,1fr);gap:.22rem}
@@ -128,7 +127,7 @@ body.attract .demo{display:inline-block}
     .cost{font-size:.85rem;color:var(--mute);text-align:right;line-height:1.35}
     .cost b{color:var(--ink);font-size:1.05rem}
     </style>
-    <div class="panel pool"><div><p class="lab">The 100 photos it checked, in search order. Green: yes to the description and all five checks.</p><div id="dots"></div></div><div class="cost" id="cost"></div></div>
+    <div class="panel pool"><div><p class="lab">Top 100 in search order. Green: passes all checks.</p><div id="dots"></div></div><div class="cost" id="cost"></div></div>
   </section>
 </main>
 
@@ -149,7 +148,7 @@ body.attract .demo{display:inline-block}
 .fr{position:relative;aspect-ratio:16/9;border-radius:.4rem;overflow:hidden;background:#e7e4dc}
 .fr img{width:100%;height:100%;object-fit:cover;display:block}
 .fr.hit{outline:.3rem solid var(--jev);outline-offset:-.3rem}
-.fr.hit::after{content:"viewers said it";position:absolute;left:0;right:0;bottom:0;background:var(--jev);color:#fff;font-size:.7rem;text-align:center;padding:.08rem 0}
+.fr.hit::after{content:"viewer word";position:absolute;left:0;right:0;bottom:0;background:var(--jev);color:#fff;font-size:.7rem;text-align:center;padding:.08rem 0}
 .heat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.9rem}
 .heat figure{margin:0}
 .heat figcaption{font-size:1.2rem;font-weight:600;margin-top:.4rem}
@@ -159,15 +158,15 @@ body.attract .demo{display:inline-block}
 .heads b{display:block;font-size:1.6rem}
 .heads span{font-size:.85rem;color:var(--mute)}
 </style>
-<main id="words" class="station" hidden>
+<main id="words" class="station">
   <section class="left">
-    <h2>Every collection talks its own way.</h2>
-    <p>Bear-cam regulars say "begging" for a bear waiting beside one that has a fish, and call bear 903 "Gully". A model trained on web text has never seen those words used like that.</p>
-    <p>We keep the model frozen and learn two small linear maps, one for text and one for images, from the camera's own captions. Training takes about five seconds.</p>
-    <p class="lab">Bear cam · words viewers use</p><div class="chips" id="cW"></div>
-    <p class="lab">Bear cam · bear names and codes</p><div class="chips" id="cN"></div>
+    <h2>Register Gap</h2>
+    <p>Each camera community uses its own words. Bear-cam viewers say "begging" for a bear that waits beside a bear with a fish. They call bear 903 "Gully". A model trained on web text does not know these meanings.</p>
+    <p>We do not change the model. We learn two small linear maps, one for text and one for images, from the camera's captions. The maps train in about 5 seconds.</p>
+    <p class="lab">Bear cam · viewer words</p><div class="chips" id="cW"></div>
+    <p class="lab">Bear cam · bear names</p><div class="chips" id="cN"></div>
     <p class="lab">Duluth harbor cam · places and ships</p><div class="chips" id="cD"></div>
-    <p class="credit" style="margin-top:auto">Frames: explore.org Brooks Falls bear cam (2026) and Duluth Harbor Cam / LSMMA (2012 to 2026). Results from Robert Pless's register-gap demo.</p>
+    <p class="credit" style="margin-top:auto">Frames: explore.org Brooks Falls bear cam (2026) and Duluth Harbor Cam / LSMMA (2012 to 2026). Results: <a href="../register-gap-demo/">register-gap demo</a>.</p>
   </section>
   <section class="right" id="wR"></section>
 </main>
@@ -206,7 +205,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>'
 let B = window.BUNDLE;
 const img = k => (B && B.img[k]) || '';
 
-let station = 'find';
+let station = 'words';
 function show(s){
   station = s;
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.s === s));
@@ -231,8 +230,8 @@ function attractStep(){
 ['keydown','pointerdown'].forEach(ev => document.addEventListener(ev, e => { if (attract){ wake(); if (ev === 'keydown'){ e.preventDefault(); e.stopPropagation(); } return; } wake(); }, true));
 document.addEventListener('keydown', e => {
   if (!B || attract) return;
-  if (e.key === '1') show('find');
-  else if (e.key === '2') show('words');
+  if (e.key === '1') show('words');
+  else if (e.key === '2') show('find');
   else if (station === 'find' && (e.key === ' ' || e.key === 'ArrowRight' || e.key === 'Enter')){ e.preventDefault(); F.done ? nextTarget() : giveClue(); }
   else if (station === 'find' && (e.key === 'n' || e.key === 'N')) nextTarget();
 });
@@ -252,7 +251,7 @@ function giveClue(){
   if (k >= L.length) return;
   F.k = k; F.done = L[k].sure || k === L.length - 1;
   F.busy = true; $('#find').classList.add('busy');
-  $('#msg').textContent = 'Asking 700 questions…'; $('#msub').textContent = '7 questions about each of the top 100 photos.';
+  $('#msg').textContent = 'Asking 700 questions…'; $('#msub').textContent = '';
   $('#decide').className = 'panel';
   animateDots(() => { F.busy = false; $('#find').classList.remove('busy'); renderFind(true); });
 }
@@ -274,9 +273,9 @@ function renderFind(isNew){
   if (!L){
     ['#sS', '#sV'].forEach(s => $(s).innerHTML = '<div class="th q">?</div>'.repeat(4));
     $('#rS').textContent = ''; $('#rV').textContent = ''; $('#rS').className = 'rank'; $('#rV').className = 'rank';
-    $('#decide').className = 'panel'; $('#gf').style.width = '0'; $('#gt').style.left = (TAU / .5 * 100) + '%'; $('#gv').textContent = 'lead over the next photo';
-    $('#msg').textContent = 'Nothing to search for yet.'; $('#msub').textContent = 'Give the first clue. Clues come in a random order, like a witness remembering details.';
-    $('#qt').innerHTML = '<tr><td class="empty">After the first clue, an LLM writes five checks from it, without seeing any photo. The verifier answers them for every candidate.</td></tr>';
+    $('#decide').className = 'panel'; $('#gf').style.width = '0'; $('#gt').style.left = (TAU / .5 * 100) + '%'; $('#gv').textContent = 'lead over #2';
+    $('#msg').textContent = 'No clues yet.'; $('#msub').textContent = '';
+    $('#qt').innerHTML = '<tr><td class="empty">An LLM writes five yes/no checks from the clues. It does not see the photos.</td></tr>';
     $('#dots').innerHTML = '<i></i>'.repeat(100);
     $('#cost').innerHTML = '';
     return;
@@ -288,24 +287,24 @@ function renderFind(isNew){
   const d = $('#decide');
   d.className = 'panel ' + (L.sure ? (L.ok ? 'sure' : 'wrong') : (F.done ? 'wrong' : 'wait'));
   $('#gf').style.width = Math.min(100, Math.max(1.5, L.lead / .5 * 100)) + '%'; $('#gt').style.left = (TAU / .5 * 100) + '%';
-  $('#gv').textContent = 'lead over the next photo: ' + L.lead.toFixed(2);
+  $('#gv').textContent = 'lead over #2: ' + L.lead.toFixed(2);
   const pass = L.np === 0 ? 'No photo passes every check' : L.np === 1 ? 'One photo passes every check' : `${L.np} photos pass every check`;
-  if (L.sure && L.ok){ $('#msg').textContent = `Sure, and right. Found with ${L.c} clue${L.c > 1 ? 's' : ''}.`; $('#msub').textContent = L.sr === 1 ? 'Search alone also had it first, but couldn\'t tell how sure to be.' : `Search alone ranked it #${L.sr || 'below 100'}.`; }
-  else if (L.sure){ $('#msg').textContent = 'Sure, but wrong.'; $('#msub').textContent = 'It happens: on 500 descriptions, 7% of answers were wrong.'; }
-  else if (F.done){ $('#msg').textContent = L.ok ? 'Out of clues. Its best guess is right.' : 'Out of clues. Its best guess is wrong.'; $('#msub').textContent = pass + '.'; }
-  else { $('#msg').textContent = 'Not sure yet. It asks for another clue.'; $('#msub').textContent = L.ok ? `${pass}. Its top pick happens to be right, but the lead is too small to trust.` : `${pass}. Its top pick is wrong, so asking was the right call.`; }
+  if (L.sure && L.ok){ $('#msg').textContent = `Confident and correct after ${L.c} clue${L.c > 1 ? 's' : ''}.`; $('#msub').textContent = ''; }
+  else if (L.sure){ $('#msg').textContent = 'Confident but wrong.'; $('#msub').textContent = ''; }
+  else if (F.done){ $('#msg').textContent = L.ok ? 'Out of clues. Top pick is correct.' : 'Out of clues. Top pick is wrong.'; $('#msub').textContent = pass + '.'; }
+  else { $('#msg').textContent = 'Not confident. It asks for another clue.'; $('#msub').textContent = `${pass}. Top pick is ${L.ok ? 'correct' : 'wrong'}.`; }
   const tgt = T.t.slice(1), a = L.top2[0], b = L.top2[1];
   const bar = p => p == null ? '<div class="bar"><span></span><em>–</em></div>' : `<div class="bar"><span><b class="${p >= .5 ? 'y' : ''}" style="width:${Math.round(p * 100)}%"></b></span><em>${p.toFixed(2)}</em></div>`;
   const head = (x, n) => `<div class="hd">${thumb(x.id, n, x.id === tgt)}<span>#${n}${x.id === tgt ? ' · hidden photo' : ''}</span></div>`;
-  const rows = [['The whole description <small>(all clues so far)</small>', a.h, b.h]]
+  const rows = [['Full description', a.h, b.h]]
     .concat(L.st.map((s, j) => [esc(s), a.s[j], b.s[j]]))
-    .concat([['Match rating, 1 to 5 <small>(shown scaled 0 to 1)</small>', a.r, b.r]]);
+    .concat([['Match rating <small>(1 to 5, scaled to 0 to 1)</small>', a.r, b.r]]);
   $('#qt').innerHTML = `<colgroup><col style="width:54%"><col><col></colgroup><tr><th>Question</th><th>${head(a, 1)}</th><th>${head(b, 2)}</th></tr>`
     + rows.map(([q, x, y]) => `<tr class="${x != null && y != null && Math.abs(x - y) >= .45 ? 'diff' : ''}"><td class="q">${q}</td><td>${bar(x)}</td><td>${bar(y)}</td></tr>`).join('');
   const dots = $('#dots'); if (dots.children.length !== 100) dots.innerHTML = '<i></i>'.repeat(100);
   [...dots.children].forEach((el, i) => el.className = (L.grid[i] === '1' ? 'p' : '') + (i === L.tg ? ' t' : ''));
   const asked = T.L.slice(0, k + 1).filter((x, i) => i === 0 || x.c !== T.L[i - 1].c).length * 700;
-  $('#cost').innerHTML = `<b>${asked.toLocaleString()} answers so far</b><br>about 1¢ per clue at Jev's price<br>(GPT-4o, one question each: about 10×)`;
+  $('#cost').innerHTML = `<b>${asked.toLocaleString()} answers</b><br>about 1¢ per clue<br>(GPT-4o: about 10×)`;
 }
 $('#clueBtn').onclick = () => { wake(); F.done ? nextTarget() : giveClue(); };
 $('#nextBtn').onclick = () => { wake(); nextTarget(); };
@@ -315,16 +314,16 @@ function renderWord(item){
   const R = B.reg, nb = Array.isArray(item.before) ? item.before.filter(f => f.hit).length : 0, na = Array.isArray(item.after) ? item.after.filter(f => f.hit).length : 0;
   let html = '';
   if (item.type === 'name'){
-    html = `<div class="wh"><h3>Where does "${esc(item.q)}" point?</h3><p>${esc(item.note)}</p></div>
-      <div class="panel heat"><figure><div class="fr"><img src="${img(item.before)}" alt=""></div><figcaption>Off-the-shelf model<small>${item.bh ? 'hottest spot on the bear' : 'hottest spot misses the bear'}</small></figcaption></figure>
-      <figure><div class="fr"><img src="${img(item.after)}" alt=""></div><figcaption>Tuned to this camera<small>${item.ah ? 'hottest spot on the bear' : 'hottest spot misses the bear'}</small></figcaption></figure></div>
-      <p class="note">A viewer named the bear in the cyan box. Heat shows how well each patch matches the name; the green circle is the hottest spot. On 355 held-out frames with one bear, the hottest patch is on the named bear 18% of the time before tuning and 79% after (chance is 31%).</p>`;
+    html = `<div class="wh"><h3>"${esc(item.q)}"</h3><p>${esc(item.note)}</p></div>
+      <div class="panel heat"><figure><div class="fr"><img src="${img(item.before)}" alt=""></div><figcaption>Off-the-shelf model<small>${item.bh ? 'best patch on the bear' : 'best patch misses the bear'}</small></figcaption></figure>
+      <figure><div class="fr"><img src="${img(item.after)}" alt=""></div><figcaption>Tuned to this camera<small>${item.ah ? 'best patch on the bear' : 'best patch misses the bear'}</small></figcaption></figure></div>
+      <p class="note">Cyan box: the bear that a viewer named. Heat: how well each patch matches the name. Green circle: the best patch. We tested 355 frames with one bear. The best patch is on the named bear in 18% of frames before the maps, and in 79% after (chance: 31%).</p>`;
   } else {
     html = `<div class="wh"><h3>"${esc(item.q)}"</h3><p>${esc(item.note)}</p></div>
       <div class="panel" style="display:grid;gap:.8rem">
       <div><div class="rl">Off-the-shelf model<small>top 5 of ${esc(item.pool)}</small><span class="tally">${nb} of 5</span></div><div class="row">${frames(item.before)}</div></div>
-      <div><div class="rl" style="color:var(--jev)">Tuned to this camera<small>five seconds of training on the camera's own captions</small><span class="tally">${na} of 5</span></div><div class="row">${frames(item.after)}</div></div></div>
-      <p class="note">Green: a viewer used this word, or one of its family, for that frame. Under each frame: its caption. ${esc(item.foot || '')}</p>`;
+      <div><div class="rl" style="color:var(--jev)">Tuned to this camera<small>top 5 of ${esc(item.pool)}</small><span class="tally">${na} of 5</span></div><div class="row">${frames(item.after)}</div></div></div>
+      <p class="note">Green: a viewer used this word, or a form of it, for the frame. Text under each frame: its caption. ${esc(item.foot || '')}</p>`;
   }
   html += `<div class="heads">${R.heads.map(h => `<div><b>${esc(h.v)}</b><span>${esc(h.l)}</span></div>`).join('')}</div>`;
   $('#wR').innerHTML = html;
@@ -343,7 +342,7 @@ function initWords(){
 
 function start(){
   $('#build').hidden = true;
-  initWords(); nextTarget(); show('find'); wake();
+  initWords(); nextTarget(); show('words'); wake();
 }
 
 async function build(){
