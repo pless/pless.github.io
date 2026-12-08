@@ -1,6 +1,6 @@
 # STATUS — pless.github.io
 
-Last updated: 2026-10-28
+Last updated: 2026-12-08
 
 ## Project snapshot
 Static port of www2.seas.gwu.edu/~pless/ for GitHub Pages at https://pless.github.io. First version published 2026-10-28.
@@ -15,6 +15,12 @@ Tab/folder: Claude Code desktop; folder ~/projects/pless-webpage
 - **Next:** Robert reviews `notes/2026-10-28-port-review.md` (out-of-date text, typos) and `notes/2026-10-28-dead-links.md` (possible errors in the bib file).
 - **Blockers:** none.
 - **Key files:** tools/build.py, style.css, pubs/plessRefs.bib
+
+---
+
+## Task: LAS 2026 booth page   [done]
+- **Now:** live at https://pless.github.io/las2026/ since 2026-12-08. It is a copy of the claude.ai artifact "Questioning image search · LAS 2026" (claude.ai/artifact/8fVJeRymEL1RkQjg49mD72), without the claude.ai wrapper script. Its data (`las2026/data/booth.json` and four `img-N.json` files, 277 pictures, about 14 MB) are in the repo, so the page needs no other site. The layout is the full-screen booth design; it does not scroll on phones.
+- **Note:** a push with this much data timed out once (HTTP 408); `git -c http.postBuffer=157286400 push` worked.
 
 ---
 
