@@ -216,7 +216,7 @@ document.querySelectorAll('.tab').forEach(t => t.onclick = () => { wake(); show(
 let attract = false, idleT = null, attractT = null;
 function wake(){
   if (attract){ attract = false; document.body.classList.remove('attract'); clearTimeout(attractT); }
-  clearTimeout(idleT); idleT = setTimeout(startAttract, 45000);
+  clearTimeout(idleT); idleT = setTimeout(startAttract, 180000);
 }
 function startAttract(){
   if (!B) return;
