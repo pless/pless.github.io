@@ -1,6 +1,6 @@
 # STATUS — pless.github.io
 
-Last updated: 2026-12-08
+Last updated: 2026-12-16
 
 ## Project snapshot
 Static port of www2.seas.gwu.edu/~pless/ for GitHub Pages at https://pless.github.io. First version published 2026-10-28.
@@ -11,7 +11,7 @@ Static port of www2.seas.gwu.edu/~pless/ for GitHub Pages at https://pless.githu
 Tab/folder: Claude Code desktop; folder ~/projects/pless-webpage
 
 - **Goal:** pless.github.io shows the content of the GWU site in the same style, and works on phones.
-- **Now:** first version live at https://pless.github.io since 2026-10-28, from the public repo github.com/pless/pless.github.io (GitHub Pages, branch `main`, folder `/`). All 119 site files load there, and the publication views and student photos work. Later the same day: students added and moved at Robert's request, and 68 of the 80 broken links replaced by working copies (`notes/2026-10-28-dead-links.md`); the 3 links with no copy anywhere removed. Publications rebuilt from Robert's new `pubs/plessRefs.bib` (156 entries, uploaded on GitHub), with the link fixes applied to it again. A GitHub Action now runs the build when `pubs/plessRefs.bib` or `tools/` change on GitHub.
+- **Now:** first version live at https://pless.github.io since 2026-10-28, from the public repo github.com/pless/pless.github.io (GitHub Pages, branch `main`, folder `/`). All 119 site files load there, and the publication views and student photos work. Later the same day: students added and moved at Robert's request, and 68 of the 80 broken links replaced by working copies (`notes/2026-10-28-dead-links.md`); the 3 links with no copy anywhere removed. Publications rebuilt from Robert's new `pubs/plessRefs.bib` (156 entries, uploaded on GitHub), with the link fixes applied to it again. A GitHub Action now runs the build when `pubs/plessRefs.bib` or `tools/` change on GitHub. On 2026-12-16 the home page got three new updates (the WACV 2027 contrail paper, the IGARSS 2026 paper, and Shrenik Borad's MS thesis defense of 2026-04-21) and a "Current PhD Students" list (Kevin Robbins, Alper Cetinkaya, Alexander Aiersilan). The WACV item has no link yet: no public copy exists.
 - **Next:** Robert reviews `notes/2026-10-28-port-review.md` (out-of-date text, typos) and `notes/2026-10-28-dead-links.md` (possible errors in the bib file).
 - **Blockers:** none.
 - **Key files:** tools/build.py, style.css, pubs/plessRefs.bib
@@ -26,3 +26,4 @@ Tab/folder: Claude Code desktop; folder ~/projects/pless-webpage
 
 ## Parking lot
 - Update the CV (`longCVbibtex.pdf` is from 2019) and the "join my group" text (it is about WashU).
+- The IGARSS 2026 and WACV 2027 papers are not in `pubs/plessRefs.bib`, so the publications page does not show them (2026-12-16).
