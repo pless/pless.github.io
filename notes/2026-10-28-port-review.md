@@ -23,7 +23,7 @@ This note lists what the first build of pless.github.io changed from www2.seas.g
 Replaced on 2026-10-28 by working copies: see `2026-10-28-dead-links.md`. Three local links that were already broken on the GWU site had no copy anywhere, and Robert had them removed.
 
 ## Content that looks out of date or wrong (kept as it is)
-- Home: the CVPR 2024 update; typos "micro-satellites a visual depiction", "publics ability", a stray quote after "Sorghum".
+- Home: typos "micro-satellites a visual depiction", "publics ability". (The CVPR 2024 update and the stray quote after "Sorghum" went with the old updates, which Robert had removed on 2026-12-16.)
 - Join my group: the text is about WashU (Media and Machines Lab, the WashU graduate program).
 - Students: "Graduated May. 2024 2023" (Xiaotong Liu); the name "Ali Bukys" against "Avi Bukys", "Devorah Langsham" against "Langsam", "Justine-louise" against "Justine-Louis".
 - Awards: "NathanJacobs", "cloudly".
